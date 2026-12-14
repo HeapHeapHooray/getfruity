@@ -10,6 +10,9 @@ curl -sSL https://raw.githubusercontent.com/HeapHeapHooray/mozart_utils/refs/hea
 echo "Installing Copycat..."
 curl -sSL https://raw.githubusercontent.com/HeapHeapHooray/mozart_installer/refs/heads/main/install_copycat.sh | bash -s
 
+echo "Installing ScaleRemapper..."
+curl -sSL https://raw.githubusercontent.com/HeapHeapHooray/mozart_installer/refs/heads/main/install_scale_remapper.sh | bash -s
+
 echo "Installing FL Studio..."
 curl -sSL https://raw.githubusercontent.com/HeapHeapHooray/mozart_installer/refs/heads/main/install_flstudio.sh | bash -s
 

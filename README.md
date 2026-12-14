@@ -13,9 +13,9 @@ A self-contained, zero-configuration, one-command installer for **FL Studio 2026
 * **Modular Ecosystem**: Powered by [`mozart_utils`](https://github.com/HeapHeapHooray/mozart_utils) for environment setup and prefix configuration, and [`mozart_installer`](https://github.com/HeapHeapHooray/mozart_installer) for component installations (backed by [`mozart_downloader`](https://github.com/HeapHeapHooray/mozart_downloader) for reliable downloads).
 * **Multiple Flavors / One-Command Install**: Choose from four lightweight installer scripts:
   * `./vanilla.sh` (standard FL Studio 2026)
-  * `./natural.sh` (includes Copycat voice-to-melody plugin)
-  * `./maestro.sh` (includes Copycat, Edirol Orchestral VST with compatibility patch, and Synful Orchestra)
-  * `./maestro-plus.sh` (includes Copycat, Edirol Orchestral VST, Synful Orchestra, and Native Access with NTK Daemon)
+  * `./natural.sh` (includes Copycat voice-to-melody plugin and ScaleRemapper VST3 MIDI plugin)
+  * `./maestro.sh` (includes Copycat, ScaleRemapper, Edirol Orchestral VST with compatibility patch, and Synful Orchestra)
+  * `./maestro-plus.sh` (includes Copycat, ScaleRemapper, Edirol Orchestral VST, Synful Orchestra, and Native Access with NTK Daemon)
 * **Automatic Bootstrapping**: Detects missing host dependencies and installs `uv`, `cheapwine`, `gdown`, `wine`, and essential system tools across major package managers (`apt`, `dnf`, `pacman`, `brew`).
 * **Optimized Wine Runner & Environment**: Uses `cheapwine` initialized with the `wine-d2d1-msi` runner, low-latency settings, custom DLL overrides, and winetricks (`renderer=vulkan`, `corefonts`, `webview2`, `vcrun2015`, `tahoma`, `nocrashdialog`, `powershell`).
 * **Seamless Unlock**: FL Studio can be unlocked directly from the browser within this environment.
@@ -37,17 +37,18 @@ flowchart TD
     D -->|Initialize Prefix| E["cheapwine init (wine-d2d1-msi runner, winetricks & env overrides)"]
     E --> F["mozart_installer: Software Recipes"]
     F -->|natural, maestro, maestro-plus| G["install_copycat.sh"]
-    F -->|maestro, maestro-plus| H["install_edirol.sh"]
-    F -->|maestro, maestro-plus| I["install_synful_orchestra.sh"]
-    F -->|maestro-plus| J["install_native_access.sh"]
-    F -->|All Flavors| K["install_flstudio.sh"]
-    K --> L["cheapwine export: FL Studio on Host Desktop"]
+    F -->|natural, maestro, maestro-plus| H["install_scale_remapper.sh"]
+    F -->|maestro, maestro-plus| I["install_edirol.sh"]
+    F -->|maestro, maestro-plus| J["install_synful_orchestra.sh"]
+    F -->|maestro-plus| K["install_native_access.sh"]
+    F -->|All Flavors| L["install_flstudio.sh"]
+    L --> M["cheapwine export: FL Studio on Host Desktop"]
 ```
 
 ### Flavor Breakdown
 
 * **vanilla.sh**: Standard flavor. Calls `resolve_dependencies.sh` and `mozart_init.sh` from [`mozart_utils`](https://github.com/HeapHeapHooray/mozart_utils), then installs and exports FL Studio 2026 using `install_flstudio.sh` from [`mozart_installer`](https://github.com/HeapHeapHooray/mozart_installer).
-* **natural.sh**: Natural flavor. Runs environment setup via `mozart_utils`, installs the **Copycat** plugin (melody creation via microphone/voice) via [`mozart_installer/install_copycat.sh`](https://github.com/HeapHeapHooray/mozart_installer), and installs FL Studio 2026.
+* **natural.sh**: Natural flavor. Runs environment setup via `mozart_utils`, installs the **Copycat** plugin (melody creation via microphone/voice) via [`mozart_installer/install_copycat.sh`](https://github.com/HeapHeapHooray/mozart_installer) and the **ScaleRemapper** VST3 MIDI plugin via [`mozart_installer/install_scale_remapper.sh`](https://github.com/HeapHeapHooray/mozart_installer), and installs FL Studio 2026.
 * **maestro.sh**: Maestro flavor. Extends Natural flavor by installing **Synful Orchestra** ([`install_synful_orchestra.sh`](https://github.com/HeapHeapHooray/mozart_installer)) and extracting the classic **Edirol Orchestral VST** with an automatic [compatibility patch](https://github.com/HeapHeapHooray/edirol-orchestral-patch) ([`install_edirol.sh`](https://github.com/HeapHeapHooray/mozart_installer)) before installing FL Studio.
 * **maestro-plus.sh**: Complete production suite. Includes everything in Maestro flavor plus automated setup for **Native Access** and the **NTK Daemon** background service ([`install_native_access.sh`](https://github.com/HeapHeapHooray/mozart_installer)) alongside FL Studio 2026.
 
@@ -69,19 +70,19 @@ chmod +x vanilla.sh
 ./vanilla.sh
 ```
 
-**Natural (Includes the Copycat plugin for creating melodies via microphone/voice):**
+**Natural (Includes the Copycat plugin for creating melodies via microphone/voice and the ScaleRemapper VST3 MIDI plugin):**
 ```bash
 chmod +x natural.sh
 ./natural.sh
 ```
 
-**Maestro (Includes Copycat + Synful Orchestra + patched [Edirol Orchestral VST](https://github.com/HeapHeapHooray/edirol-orchestral-patch)):**
+**Maestro (Includes Copycat + ScaleRemapper + Synful Orchestra + patched [Edirol Orchestral VST](https://github.com/HeapHeapHooray/edirol-orchestral-patch)):**
 ```bash
 chmod +x maestro.sh
 ./maestro.sh
 ```
 
-**Maestro Plus (Includes Copycat + Synful Orchestra + Edirol Orchestral VST + Native Access):**
+**Maestro Plus (Includes Copycat + ScaleRemapper + Synful Orchestra + Edirol Orchestral VST + Native Access):**
 ```bash
 chmod +x maestro-plus.sh
 ./maestro-plus.sh
@@ -99,6 +100,7 @@ chmod +x maestro-plus.sh
 * **[mozart_installer](https://github.com/HeapHeapHooray/mozart_installer)**:
   * `install_flstudio.sh`: Downloads FL Studio installer, performs silent installation, registers the application with `cheapwine add`, and exports desktop shortcuts with `cheapwine export`.
   * `install_copycat.sh`: Downloads and installs the Copycat voice-to-MIDI plugin.
+  * `install_scale_remapper.sh`: Downloads, extracts, and installs the ScaleRemapper VST3 MIDI plugin into the Wine prefix's VST3 directory.
   * `install_edirol.sh`: Downloads and sets up EDIROL Orchestral with Wine registry adjustments.
   * `install_synful_orchestra.sh`: Downloads and installs Synful Orchestra.
   * `install_native_access.sh`: Downloads and installs Native Access with the NTK Daemon service.
